@@ -1,0 +1,54 @@
+[project]
+name = "nexus-backend"
+version = "0.1.0"
+description = "NEXUS — Intelligent LLM Gateway with Fallback Routing (backend)"
+requires-python = ">=3.12,<3.13"
+# Runtime dependencies. More are added in the phase that first uses them.
+dependencies = [
+    "asyncpg>=0.30",   # async PostgreSQL driver
+    "redis>=5.2",      # Redis client (includes asyncio support)
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.8",       # linter + formatter
+    "mypy>=1.13",      # static type checker
+    "pytest>=8.3",     # test runner
+]
+
+[tool.uv]
+package = false        # this is an application, not a library to publish
+
+# ---------- Ruff (lint + format) ----------
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle errors / warnings
+    "F",        # pyflakes: unused imports, undefined names
+    "I",        # isort: import ordering
+    "B",        # bugbear: likely bugs
+    "UP",       # pyupgrade: modern Python syntax
+    "ASYNC",    # async pitfalls (e.g. blocking calls in async code)
+    "S",        # bandit: security checks
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # `assert` is the whole point of tests
+
+# ---------- mypy (type checking) ----------
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["app", "scripts", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["asyncpg", "asyncpg.*"]
+ignore_missing_imports = true  # asyncpg ships no type hints
+
+# ---------- pytest ----------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
